@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NextinGrc</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- schema.sql and the dashboard are embedded so the app runs from any folder -->
+    <EmbeddedResource Include="Data/schema.sql" LogicalName="schema.sql" />
+    <EmbeddedResource Include="Web/dashboard.html" LogicalName="dashboard.html" />
+  </ItemGroup>
+
+</Project>

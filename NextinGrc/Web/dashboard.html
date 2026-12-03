@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nextin — SAP GRC Risk Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <style>
+/* ═══════════════════════════════════════════════
+   NEXTIN SAP GRC DASHBOARD — styles.css
+   Database & OOP — Semester 2 Final Project
+   Syed Idrees Khalid
+═══════════════════════════════════════════════ */
+
+/* ─── DESIGN TOKENS ─────────────────────────── */
+:root {
+  --navy:       #0A1628;
+  --navy-mid:   #112240;
+  --navy-card:  #162032;
+  --teal:       #0D9488;
+  --teal-light: #14B8A6;
+  --teal-pale:  #CCFBF1;
+  --amber:      #F59E0B;
+  --amber-pale: #FEF3C7;
+  --red:        #EF4444;
+  --red-pale:   #FEE2E2;
+  --green:      #22C55E;
+  --green-pale: #DCFCE7;
+  --blue:       #3B82F6;
+  --blue-pale:  #DBEAFE;
+  --purple:     #8B5CF6;
+  --purple-pale:#EDE9FE;
+  --text-main:  #0F172A;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+  --border:     #E2E8F0;
+  --bg-page:    #F1F5F9;
+  --bg-card:    #FFFFFF;
+  --sidebar-w:  240px;
+  --topbar-h:   70px;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  16px;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,.14);
+  --font-main:  'Space Grotesk', sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+}
+
+/* ─── RESET ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font-main); font-size: 14px; background: var(--bg-page); color: var(--text-main); }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+svg { display: block; }
+input, select, button, textarea { font-family: var(--font-main); }
+
+/* ─── LAYOUT ─────────────────────────────────── */
+body { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 100;
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--teal);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  letter-spacing: 1px;
+}
+.logo-text { display: flex; flex-direction: column; }
+.logo-main { font-size: 16px; font-weight: 700; color: #fff; }
+.logo-sub  { font-size: 10px; color: var(--teal-light); letter-spacing: .5px; }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: #94A3B8;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all .2s;
+  cursor: pointer;
+}
+.nav-item svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: rgba(13,148,136,.18); color: var(--teal-light); }
+.nav-item.active svg { stroke: var(--teal-light); }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.subject-tags { display: flex; gap: 6px; margin-bottom: 10px; }
+.tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.tag.pf   { background: rgba(59,130,246,.2); color: #93C5FD; }
+.tag.aict { background: rgba(13,148,136,.2); color: var(--teal-light); }
+.presented-by { font-size: 11px; color: #64748B; line-height: 1.6; }
+.presented-by small { font-size: 10px; color: #475569; }
+
+/* ─── MAIN CONTENT ───────────────────────────── */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ─── TOPBAR ─────────────────────────────────── */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: var(--shadow-sm);
+}
+.topbar-left h1 { font-size: 18px; font-weight: 700; color: var(--text-main); }
+.topbar-left p  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  width: 260px;
+}
+.search-box svg { width: 15px; height: 15px; stroke: var(--text-muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+.search-box input { border: none; background: transparent; outline: none; font-size: 13px; width: 100%; color: var(--text-main); }
+.search-box input::placeholder { color: var(--text-light); }
+
+.btn-refresh {
+  display: flex; align-items: center; gap: 7px;
+  padding: 8px 16px;
+  background: var(--navy);
+  color: var(--teal-light);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.btn-refresh svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+.btn-refresh:hover { opacity: .85; }
+
+/* ─── SECTIONS ───────────────────────────────── */
+.content-section { display: none; padding: 28px; animation: fadeIn .25s ease; }
+.content-section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+
+/* ─── KPI CARDS ──────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px; height: 100%;
+  background: var(--text-light);
+}
+.kpi-card.danger::before  { background: var(--red); }
+.kpi-card.warning::before { background: var(--amber); }
+.kpi-card.success::before { background: var(--green); }
+
+.kpi-icon {
+  width: 42px; height: 42px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.kpi-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.kpi-icon.blue   { background: var(--blue-pale); color: var(--blue); }
+.kpi-icon.red    { background: var(--red-pale); color: var(--red); }
+.kpi-icon.amber  { background: var(--amber-pale); color: var(--amber); }
+.kpi-icon.green  { background: var(--green-pale); color: var(--green); }
+
+.kpi-data { flex: 1; }
+.kpi-value { display: block; font-size: 28px; font-weight: 700; line-height: 1.1; }
+.kpi-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: block; }
+
+.kpi-trend { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.kpi-trend.up   { color: var(--green); }
+.kpi-trend.down { color: var(--red); }
+
+/* ─── CHARTS ─────────────────────────────────── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.chart-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.card-header h3 { font-size: 15px; font-weight: 600; }
+.card-badge { font-size: 11px; color: var(--text-muted); background: var(--bg-page); padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+/* ─── TABLES ─────────────────────────────────── */
+.table-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.data-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 12px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--bg-page);
+  color: var(--text-main);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg-page); }
+
+/* ─── BADGES ─────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-high   { background: var(--red-pale); color: #B91C1C; }
+.badge-medium { background: var(--amber-pale); color: #92400E; }
+.badge-low    { background: var(--green-pale); color: #15803D; }
+.badge-red    { background: var(--red-pale); color: #B91C1C; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-blue   { background: var(--blue-pale); color: #1D4ED8; }
+.badge-teal   { background: var(--teal-pale); color: #0F6E56; }
+
+/* ─── BUTTONS ────────────────────────────────── */
+.btn-sm {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal);
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-sm:hover { background: var(--teal-pale); border-color: var(--teal); }
+
+.btn-action {
+  background: var(--navy);
+  color: var(--teal-light);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.btn-action:hover { opacity: .8; }
+
+/* ─── FILTER BAR ─────────────────────────────── */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.filter-bar input, .filter-bar select {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font-size: 13px;
+  color: var(--text-main);
+  outline: none;
+}
+.filter-bar input { flex: 1; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--teal); }
+
+/* ─── SOD SECTION ────────────────────────────── */
+.sod-explainer { margin-bottom: 24px; }
+.explainer-card {
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.explainer-card h3 { color: var(--teal-light); margin-bottom: 8px; font-size: 15px; }
+.explainer-card p  { font-size: 13px; line-height: 1.7; color: #CBD5E1; }
+.explainer-card strong { color: #FBBF24; }
+
+.path-visual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.path-box {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.path-box.blue   { background: var(--blue-pale); color: #1E40AF; }
+.path-box.teal   { background: var(--teal-pale); color: #0F6E56; }
+.path-box.purple { background: var(--purple-pale); color: #5B21B6; }
+.path-box.red    { background: var(--red-pale); color: #991B1B; }
+.path-box.danger-tag { background: var(--red); color: #fff; }
+.path-arrow { color: var(--text-muted); font-size: 18px; font-weight: 300; }
+
+/* ─── GRAPH SECTION ──────────────────────────── */
+.graph-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.graph-controls h3 { font-size: 15px; font-weight: 600; }
+.graph-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.legend-dot.blue   { background: var(--blue); }
+.legend-dot.teal   { background: var(--teal); }
+.legend-dot.purple { background: var(--purple); }
+.legend-dot.red    { background: var(--red); }
+
+.graph-container {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,.08);
+  height: 440px;
+  overflow: hidden;
+  position: relative;
+}
+.graph-container svg { width: 100%; height: 100%; }
+
+.graph-info { margin-top: 12px; }
+.info-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ─── GEN AI SECTION ─────────────────────────── */
+.genai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+}
+.genai-card {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.genai-card h3 { font-size: 17px; margin: 12px 0 6px; color: var(--teal-light); }
+.genai-card p  { font-size: 13px; color: #94A3B8; line-height: 1.6; margin-bottom: 16px; }
+.genai-icon { font-size: 32px; }
+
+.joule-chat {
+  background: rgba(0,0,0,.25);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  min-height: 160px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-msg {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 90%;
+}
+.chat-msg.bot  { background: rgba(13,148,136,.2); color: #CCFBF1; border: 1px solid rgba(13,148,136,.3); align-self: flex-start; }
+.chat-msg.user { background: rgba(255,255,255,.1); color: #E2E8F0; align-self: flex-end; }
+.chat-msg.typing { font-style: italic; opacity: .7; }
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+.chat-input-row input {
+  flex: 1;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+}
+.chat-input-row input::placeholder { color: #64748B; }
+.chat-input-row input:focus { border-color: var(--teal); }
+.chat-input-row button {
+  background: var(--teal);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .2s;
+}
+.chat-input-row button:hover { opacity: .85; }
+
+.genai-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.module-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  box-shadow: var(--shadow-sm);
+}
+.mod-icon { font-size: 22px; flex-shrink: 0; }
+.module-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.module-card p  { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 6px; }
+.module-card code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--bg-page);
+  color: var(--teal);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* ─── REMEDIATION SECTION ────────────────────── */
+.remed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.remed-card {
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  border: 1px solid transparent;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.remed-card.blue   { background: #EFF6FF; border-color: #BFDBFE; }
+.remed-card.purple { background: #F5F3FF; border-color: #DDD6FE; }
+.remed-card.teal   { background: #F0FDFA; border-color: #99F6E4; }
+.remed-card.amber  { background: #FFFBEB; border-color: #FDE68A; }
+
+.remed-num {
+  font-size: 42px;
+  font-weight: 800;
+  opacity: .12;
+  position: absolute;
+  top: 16px; right: 20px;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+}
+.remed-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.remed-card p  { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+.remed-card strong { color: var(--text-main); }
+.remed-card ul { padding-left: 4px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.remed-card ul li { font-size: 12px; color: var(--text-muted); padding-left: 16px; position: relative; }
+.remed-card ul li::before { content: '→'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+
+.remed-priority {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.remed-priority.critical { background: var(--red); color: #fff; }
+.remed-priority.high     { background: #F97316; color: #fff; }
+.remed-priority.medium   { background: var(--amber); color: #fff; }
+
+.viz-reference {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+}
+.viz-reference h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.viz-reference p  { font-size: 13px; color: var(--text-muted); }
+.viz-reference a  { color: var(--teal); font-weight: 600; }
+
+/* ─── MODAL ──────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: min(600px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn .2s ease;
+}
+.modal-close {
+  position: absolute; top: 16px; right: 20px;
+  background: none; border: none;
+  font-size: 18px; cursor: pointer; color: var(--text-muted);
+}
+.modal-close:hover { color: var(--red); }
+#modalContent h2 { font-size: 17px; margin-bottom: 16px; }
+#modalContent .detail-row {
+  display: flex; justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--bg-page);
+  font-size: 13px;
+}
+#modalContent .detail-row:last-child { border: none; }
+#modalContent .detail-label { color: var(--text-muted); font-weight: 500; }
+
+/* ─── SCORE BAR ──────────────────────────────── */
+.score-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.score-bar {
+  flex: 1; height: 6px;
+  background: var(--bg-page);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.score-bar-fill { height: 100%; border-radius: 3px; }
+.score-num { font-size: 12px; font-weight: 700; min-width: 28px; text-align: right; }
+
+/* ─── SCROLLBARS ─────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+
+/* ─── RESPONSIVE ─────────────────────────────── */
+@media (max-width: 1200px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  :root { --sidebar-w: 200px; }
+  .remed-grid { grid-template-columns: 1fr; }
+  .genai-grid { grid-template-columns: 1fr; }
+}
+
+  </style>
+</head>
+<body>
+<!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">NX</span>
+      <div class="logo-text">
+        <span class="logo-main">Nextin</span>
+        <span class="logo-sub">GRC Platform</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" data-section="users">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        User Analysis
+      </a>
+      <a href="#" class="nav-item" data-section="sod">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        SoD Conflicts
+      </a>
+      <a href="#" class="nav-item" data-section="graph">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Graph View
+      </a>
+      <a href="#" class="nav-item" data-section="genai">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        SAP Gen AI
+      </a>
+      <a href="#" class="nav-item" data-section="remediation">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Remediation
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="subject-tags">
+        <span class="tag pf">Object-Oriented Programming</span>
+        <span class="tag aict">Database</span>
+      </div>
+      <p class="presented-by">Syed Idrees Khalid<br/><small></small></p>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="section-title">SAP GRC Risk Dashboard</h1>
+        <p id="section-desc">Semester 2 Final Project · Database & OOP</p>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="globalSearch" placeholder="Search users, roles, risks…"/>
+        </div>
+        <button class="btn-refresh" onclick="refreshData()">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="section-dashboard" class="content-section active">
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="totalUsers">247</span>
+            <span class="kpi-label">Total SAP Users</span>
+          </div>
+          <div class="kpi-trend up">+12 this month</div>
+        </div>
+        <div class="kpi-card danger">
+          <div class="kpi-icon red"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="highRisk">18</span>
+            <span class="kpi-label">HIGH Risk Users</span>
+          </div>
+          <div class="kpi-trend down">Immediate action needed</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-icon amber"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="sodConflicts">63</span>
+            <span class="kpi-label">SoD Conflicts</span>
+          </div>
+          <div class="kpi-trend down">↑ 8 from last week</div>
+        </div>
+        <div class="kpi-card success">
+          <div class="kpi-icon green"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="resolved">142</span>
+            <span class="kpi-label">Resolved Issues</span>
+          </div>
+          <div class="kpi-trend up">↑ 24 this quarter</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="card-header">
+            <h3>Risk Score Distribution</h3>
+            <span class="card-badge">Last 30 days</span>
+          </div>
+          <canvas id="riskChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="card-header">
+            <h3>Risk by Category</h3>
+          </div>
+          <canvas id="pieChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- RECENT CONFLICTS TABLE -->
+      <div class="table-card">
+        <div class="card-header">
+          <h3>Recent SoD Conflicts Detected</h3>
+          <button class="btn-sm" onclick="showSection('sod')">View All →</button>
+        </div>
+        <table class="data-table" id="conflictsTable">
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Conflict Type</th>
+              <th>Path 1</th>
+              <th>Path 2</th>
+              <th>Risk Score</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="conflictsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USER ANALYSIS SECTION -->
+    <section id="section-users" class="content-section">
+      <div class="filter-bar">
+        <input type="text" id="userSearch" placeholder="Search by User ID or name…" oninput="filterUsers()" />
+        <select id="riskFilter" onchange="filterUsers()">
+          <option value="">All Risk Levels</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+        <select id="roleFilter" onchange="filterUsers()">
+          <option value="">All Roles</option>
+          <option value="ROLE_FI">ROLE_FI</option>
+          <option value="ROLE_MM">ROLE_MM</option>
+          <option value="ROLE_HR">ROLE_HR</option>
+        </select>
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr><th>User ID</th><th>Name</th><th>Department</th><th>Roles</th><th>Transactions</th><th>Risk Score</th><th>Risk Level</th><th>Details</th></tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SoD CONFLICTS SECTION -->
+    <section id="section-sod" class="content-section">
+      <div class="sod-explainer">
+        <div class="explainer-card">
+          <h3>What is Segregation of Duties (SoD)?</h3>
+          <p>SoD ensures no single user has the ability to execute two conflicting transactions that together could enable fraud. In SAP, the critical conflict detected here is: a user who can both <strong>Create a Vendor (XK01)</strong> and <strong>Modify the Vendor's Bank Account (XK02)</strong> — enabling fraudulent payment redirection.</p>
+        </div>
+        <div class="path-visual">
+          <div class="path-box blue">USER</div>
+          <div class="path-arrow">→</div>
+          <div class="path-box teal">ROLE</div>
+          <div class="path-arrow">→</div>
+          <div class="path-box purple">AUTH OBJECT</div>
+          <div class="path-arrow">→</div>
+          <div class="path-box red">XK01 + XK02</div>
+          <div class="path-arrow">→</div>
+          <div class="path-box danger-tag">⚠ FRAUD RISK</div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="card-header">
+          <h3>All SoD Conflicts</h3>
+          <span id="sodCount" class="badge-red">18 HIGH Risk</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>User</th><th>Role Combination</th><th>T-Code Conflict</th><th>Risk Score</th><th>Algorithm</th><th>Recommended Action</th></tr></thead>
+          <tbody id="sodBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GRAPH SECTION -->
+    <section id="section-graph" class="content-section">
+      <div class="graph-controls">
+        <h3>Access Graph — User → Role → Authorization → Transaction</h3>
+        <div class="graph-legend">
+          <span class="legend-dot blue"></span> Users
+          <span class="legend-dot teal"></span> Roles
+          <span class="legend-dot purple"></span> Auth Objects
+          <span class="legend-dot red"></span> T-Codes (Conflict)
+        </div>
+      </div>
+      <div class="graph-container">
+        <svg id="accessGraph"></svg>
+      </div>
+      <div class="graph-info">
+        <div class="info-box" id="graphInfo">
+          <p>Click any node to inspect the access path and risk score.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAP GEN AI SECTION -->
+    <section id="section-genai" class="content-section">
+      <div class="genai-grid">
+        <div class="genai-card featured">
+          <div class="genai-icon">🤖</div>
+          <h3>Joule AI Copilot</h3>
+          <p>Ask SAP's embedded GenAI assistant for natural language risk explanations. Powered by SAP AI Core + BTP.</p>
+          <div class="joule-chat" id="jouleChat">
+            <div class="chat-msg bot">Hello! I'm Joule. Ask me about any user's access risk, SoD conflicts, or SAP GRC policies.</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="jouleInput" placeholder="e.g. Why is USER_A high risk?" onkeydown="if(event.key==='Enter') sendJoule()"/>
+            <button onclick="sendJoule()">Ask Joule →</button>
+          </div>
+        </div>
+        <div class="genai-modules">
+          <div class="module-card">
+            <span class="mod-icon">📊</span>
+            <div>
+              <h4>SAP AI Core</h4>
+              <p>Runtime for deploying and serving Gen AI models at scale on SAP BTP. Used to host the risk-explanation LLM.</p>
+              <code>generative-ai-hub-sdk</code>
+            </div>
+          </div>
+          <div class="module-card">
+            <span class="mod-icon">🔗</span>
+            <div>
+              <h4>AI Launchpad</h4>
+              <p>MLOps platform: manage AI scenarios, training runs, model deployments, and monitoring in one place.</p>
+              <code>SAP BTP · MLOps</code>
+            </div>
+          </div>
+          <div class="module-card">
+            <span class="mod-icon">🛡️</span>
+            <div>
+              <h4>Responsible AI</h4>
+              <p>SAP's AI Ethics: Transparency, Fairness, Privacy. All risk scores are explainable, auditable, and unbiased.</p>
+              <code>Explainable AI · XAI</code>
+            </div>
+          </div>
+          <div class="module-card">
+            <span class="mod-icon">🐍</span>
+            <div>
+              <h4>Python SDK Integration</h4>
+              <p>Call SAP AI Core endpoints from the Python backend using the generative-ai-hub-sdk to get risk narrations.</p>
+              <code>Python · REST API</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMEDIATION SECTION -->
+    <section id="section-remediation" class="content-section">
+      <div class="remed-grid">
+        <div class="remed-card blue">
+          <div class="remed-num">01</div>
+          <h3>🔧 Role Redesign</h3>
+          <p>Restructure SAP roles to separate <strong>Create Vendor (XK01)</strong> and <strong>Modify Vendor Bank Account (XK02)</strong> into distinct, mutually exclusive roles assigned to different job functions.</p>
+          <ul>
+            <li>Audit existing role-user assignments</li>
+            <li>Remove conflicting auth objects</li>
+            <li>Re-assign users to segregated roles</li>
+            <li>Test access in SAP sandbox</li>
+          </ul>
+          <span class="remed-priority critical">Critical Priority</span>
+        </div>
+        <div class="remed-card purple">
+          <div class="remed-num">02</div>
+          <h3>✅ Dual Control Approval</h3>
+          <p>Two-person integrity: <strong>Vendor creation requires approval</strong> from a second authorized user before activation. No single person can complete both actions.</p>
+          <ul>
+            <li>Configure SAP workflow for XK01</li>
+            <li>Set manager approval for bank changes</li>
+            <li>Implement digital signature audit</li>
+            <li>Define escalation matrix</li>
+          </ul>
+          <span class="remed-priority high">High Priority</span>
+        </div>
+        <div class="remed-card teal">
+          <div class="remed-num">03</div>
+          <h3>📡 Automated Monitoring</h3>
+          <p>Deploy <strong>SAP Process Control</strong> to run automated checks on vendor master data. Changes to bank details trigger real-time alerts to GRC administrators.</p>
+          <ul>
+            <li>Configure GRC monitoring rules</li>
+            <li>Set up email/SMS alert triggers</li>
+            <li>Connect to SIEM for correlation</li>
+            <li>Weekly automated SoD reports</li>
+          </ul>
+          <span class="remed-priority medium">Medium Priority</span>
+        </div>
+        <div class="remed-card amber">
+          <div class="remed-num">04</div>
+          <h3>📋 Audit Trails</h3>
+          <p>All vendor master data changes logged in <strong>SAP Change Documents</strong>. Integrated into dashboard for forensic analysis, with retention aligned to compliance regulations.</p>
+          <ul>
+            <li>Enable change document logging</li>
+            <li>Archive logs to secure storage</li>
+            <li>Schedule quarterly access reviews</li>
+            <li>Generate compliance reports (PDF)</li>
+          </ul>
+          <span class="remed-priority medium">Standard Priority</span>
+        </div>
+      </div>
+
+      <!-- Visualization reference -->
+      <div class="viz-reference">
+        <h3>Reference: Graph Visualization of SoD Conflicts</h3>
+        <p>Visualization approach based on Neo4j graph database. See: <a href="https://www.nebula-graph.io/posts/fraud-detection-using-knowledge-and-graph-database" target="_blank">Nebula Graph — Fraud Detection with Knowledge Graphs →</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+<script>
+/**
+ * NEXTIN SAP GRC DASHBOARD — data.js
+ * Database & OOP — Semester 2 Final Project
+ * Mock SAP security data simulating USR02, AGR_USERS, AGR_TCODES tables
+ */
+
+// ── SAP Users (from USR02 table simulation) ──────────────────
+const USERS = __USERS__;
+
+// ── SoD Conflict Data ────────────────────────────────────────
+const SOD_CONFLICTS = __SOD__;
+const STATS = __STATS__;
+
+// ── Risk monthly trend data ──────────────────────────────────
+const RISK_TREND = {
+  labels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  high:   [5, 8, 6, 12, 10, 15, 18, 16, 14, 17, 18, 18],
+  medium: [20, 22, 18, 25, 28, 30, 35, 32, 38, 40, 42, 45],
+  low:    [80, 75, 78, 70, 68, 65, 60, 63, 65, 62, 60, 58],
+};
+
+// ── Joule AI responses ───────────────────────────────────────
+const JOULE_RESPONSES = {
+  default: [
+    "Based on SAP GRC Access Control analysis, this user has conflicting roles that create an SoD violation. The pathfinding algorithm (BFS) detected both XK01 (Create Vendor) and XK02 (Modify Vendor Bank Account) are accessible through their role combination.",
+    "SAP AI Core analysis indicates a HIGH risk score. The user's role assignment creates a critical path: USER → ROLE_FI → AUTH_OBJECT → XK01 and USER → ROLE_MM → AUTH_OBJECT → XK02. Recommended action: Role Redesign with Dual Control.",
+    "Joule has analyzed the SAP GRC data using our Python NetworkX graph engine. The Segregation of Duties conflict arises from indirect access — neither role alone provides full access, but the combination creates a fraudulent payment risk.",
+  ],
+  greet: "Hello! I'm Joule, SAP's embedded GenAI copilot. I can explain SoD conflicts, risk scores, and access paths. Try asking: 'Why is USR_001 high risk?' or 'What is SoD?'",
+  sod: "SoD (Segregation of Duties) ensures no single user can complete a full fraudulent transaction cycle. In SAP, the critical conflict is: Create Vendor (XK01) + Modify Vendor Bank Account (XK02). Together, these allow a user to create a fake vendor and redirect payments — a major fraud vector in government agencies.",
+  risk: "Risk scores are calculated by our Python engine using NetworkX graph traversal:\\n• HIGH (61-100): Direct SoD conflict detected, immediate action needed\\n• MEDIUM (31-60): Indirect access risk, implement controls\\n• LOW (0-30): Monitor quarterly\\nScores factor in transaction criticality, data sensitivity, and path length.",
+  python: "Our Python backend uses NetworkX for graph-based SoD detection. The graph is built from SAP tables: AGR_USERS (user-role), AGR_TCODES (role-tcode). BFS/DFS algorithms traverse the graph to detect conflicting access paths. Flask serves the results as a REST API to this JavaScript dashboard.",
+};
+
+// ── Graph topology data for D3 visualization ────────────────
+const GRAPH_DATA = __GRAPH__;
+
+</script>
+<script>
+/**
+ * NEXTIN SAP GRC DASHBOARD — graph.js
+ * D3.js Force-Directed Graph for Access Visualization
+ * Programming Fundamentals (JavaScript) Semester Project
+ */
+
+function initGraph() {
+  const container = document.getElementById('accessGraph');
+  if (!container) return;
+
+  const W = container.parentElement.clientWidth || 900;
+  const H = 440;
+
+  const svg = d3.select('#accessGraph')
+    .attr('width', W)
+    .attr('height', H);
+
+  svg.selectAll('*').remove();
+
+  // ── Color map ────────────────────────────────
+  const nodeColor = {
+    user:  '#3B82F6',
+    role:  '#0D9488',
+    auth:  '#8B5CF6',
+    tcode: '#EF4444'
+  };
+
+  const nodeRadius = {
+    user:  22,
+    role:  19,
+    auth:  16,
+    tcode: 20
+  };
+
+  // ── Arrow marker ─────────────────────────────
+  svg.append('defs').selectAll('marker')
+    .data(['end-default', 'end-high'])
+    .enter().append('marker')
+    .attr('id', d => d)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 28)
+    .attr('refY', 0)
+    .attr('markerWidth', 6)
+    .attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path')
+    .attr('d', 'M0,-5L10,0L0,5')
+    .attr('fill', (d, i) => i === 0 ? '#475569' : '#EF4444');
+
+  // ── Simulation ────────────────────────────────
+  const simulation = d3.forceSimulation(GRAPH_DATA.nodes)
+    .force('link', d3.forceLink(GRAPH_DATA.links).id(d => d.id).distance(130))
+    .force('charge', d3.forceManyBody().strength(-400))
+    .force('center', d3.forceCenter(W / 2, H / 2))
+    .force('collision', d3.forceCollide(36));
+
+  // ── Links ─────────────────────────────────────
+  const link = svg.append('g')
+    .selectAll('line')
+    .data(GRAPH_DATA.links)
+    .enter().append('line')
+    .attr('stroke', '#334155')
+    .attr('stroke-width', d => {
+      const src = d.source.id || d.source;
+      const tgt = d.target.id || d.target;
+      const isConflict = (tgt === 'XK01' || tgt === 'XK02');
+      return isConflict ? 2.5 : 1.5;
+    })
+    .attr('stroke-dasharray', d => {
+      const tgt = d.target.id || d.target;
+      return (tgt === 'XK01' || tgt === 'XK02') ? '6,3' : 'none';
+    })
+    .attr('marker-end', d => {
+      const tgt = d.target.id || d.target;
+      return (tgt === 'XK01' || tgt === 'XK02') ? 'url(#end-high)' : 'url(#end-default)';
+    })
+    .attr('opacity', 0.6);
+
+  // ── Node groups ───────────────────────────────
+  const node = svg.append('g')
+    .selectAll('g')
+    .data(GRAPH_DATA.nodes)
+    .enter().append('g')
+    .attr('class', 'node-group')
+    .call(d3.drag()
+      .on('start', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
+      })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null; d.fy = null;
+      })
+    )
+    .on('click', (event, d) => showNodeInfo(d));
+
+  // outer glow ring for HIGH risk nodes
+  node.filter(d => d.risk === 'HIGH')
+    .append('circle')
+    .attr('r', d => nodeRadius[d.type] + 6)
+    .attr('fill', 'none')
+    .attr('stroke', '#EF4444')
+    .attr('stroke-width', 1.5)
+    .attr('stroke-dasharray', '4,3')
+    .attr('opacity', 0.5);
+
+  // main circle
+  node.append('circle')
+    .attr('r', d => nodeRadius[d.type])
+    .attr('fill', d => nodeColor[d.type])
+    .attr('stroke', '#0A1628')
+    .attr('stroke-width', 2)
+    .style('cursor', 'pointer');
+
+  // type icon (first letter)
+  node.append('text')
+    .attr('text-anchor', 'middle')
+    .attr('dy', '0.35em')
+    .attr('fill', '#fff')
+    .attr('font-size', d => d.type === 'user' ? '12px' : '10px')
+    .attr('font-weight', '700')
+    .attr('font-family', 'Space Grotesk, sans-serif')
+    .attr('pointer-events', 'none')
+    .text(d => d.type === 'user' ? 'U' : d.type === 'role' ? 'R' : d.type === 'auth' ? 'A' : 'T');
+
+  // label below node
+  node.append('text')
+    .attr('text-anchor', 'middle')
+    .attr('dy', d => nodeRadius[d.type] + 14)
+    .attr('fill', '#94A3B8')
+    .attr('font-size', '10px')
+    .attr('font-family', 'Space Grotesk, sans-serif')
+    .attr('pointer-events', 'none')
+    .text(d => d.label);
+
+  // ── Tick ──────────────────────────────────────
+  simulation.on('tick', () => {
+    link
+      .attr('x1', d => d.source.x)
+      .attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x)
+      .attr('y2', d => d.target.y);
+
+    node.attr('transform', d => `translate(${
+      Math.max(30, Math.min(W - 30, d.x))
+    },${
+      Math.max(30, Math.min(H - 30, d.y))
+    })`);
+  });
+}
+
+// ── Node click: show info panel ───────────────────────────────
+function showNodeInfo(d) {
+  const user = USERS.find(u => u.id === d.id);
+  let html = '';
+
+  if (d.type === 'user' && user) {
+    html = `
+      <strong style="color:#14B8A6;">${d.id} — ${user.name}</strong><br/>
+      <span style="color:#94A3B8; font-size:12px;">${user.dept} · ${user.roles.join(', ')}</span><br/><br/>
+      <strong>T-Codes:</strong> ${user.tcodes.join(' · ')}<br/>
+      <strong>Risk Score:</strong> <span style="color:${d.risk==='HIGH'?'#EF4444':d.risk==='MEDIUM'?'#F59E0B':'#22C55E'}; font-weight:700;">${user.score} (${user.risk})</span><br/>
+      ${user.risk === 'HIGH' ? '<span style="color:#EF4444; font-size:12px;">⚠ SoD Conflict: XK01 + XK02 access detected — Fraudulent payment risk</span>' : ''}
+    `;
+  } else if (d.type === 'tcode') {
+    html = `
+      <strong style="color:#EF4444;">Transaction: ${d.id}</strong><br/>
+      <span style="color:#94A3B8; font-size:12px;">${d.id === 'XK01' ? 'Create Vendor — HIGH sensitivity' : d.id === 'XK02' ? 'Modify Vendor Bank Account — HIGH sensitivity' : 'HR Transaction — LOW sensitivity'}</span><br/><br/>
+      ${(d.id === 'XK01' || d.id === 'XK02') ? '<span style="color:#EF4444;">⚠ Part of critical SoD conflict pair. Users with BOTH XK01 and XK02 are flagged as HIGH risk.</span>' : '<span style="color:#22C55E;">✓ No SoD conflict on this transaction.</span>'}
+    `;
+  } else {
+    html = `<strong style="color:#14B8A6;">${d.id}</strong><br/><span style="color:#94A3B8; font-size:12px;">Type: ${d.type.toUpperCase()} · Risk: ${d.risk}</span>`;
+  }
+
+  document.getElementById('graphInfo').innerHTML = html;
+  document.getElementById('graphInfo').style.color = '#E2E8F0';
+  document.getElementById('graphInfo').style.background = '#112240';
+  document.getElementById('graphInfo').style.borderColor = '#1E3A5F';
+}
+
+</script>
+<script>
+/**
+ * NEXTIN SAP GRC DASHBOARD — app.js
+ * Programming Fundamentals (JavaScript) Semester Project
+ * Core application logic: navigation, charts, tables, filtering, AI chat
+ */
+
+// ── Navigation ───────────────────────────────────────────────
+const SECTION_META = {
+  dashboard:   { title: "SAP GRC Risk Dashboard",     desc: "Overview of all access risks and SoD conflicts" },
+  users:       { title: "User Access Analysis",       desc: "SAP user-role assignments and individual risk scores" },
+  sod:         { title: "SoD Conflict Detection",     desc: "Segregation of Duties violations — XK01 ∩ XK02 analysis" },
+  graph:       { title: "Access Graph Visualization", desc: "D3.js force-directed graph: User → Role → Auth → T-Code" },
+  genai:       { title: "SAP Generative AI Module",   desc: "Joule AI Copilot · SAP AI Core · Generative AI Developer (AICT)" },
+  remediation: { title: "Remediation & Mitigation",   desc: "Action plan: Role Redesign · Dual Control · Monitoring · Audit" },
+};
+
+function showSection(name) {
+  document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const section = document.getElementById(`section-${name}`);
+  const navItem = document.querySelector(`[data-section="${name}"]`);
+  if (section) section.classList.add('active');
+  if (navItem) navItem.classList.add('active');
+
+  document.getElementById('section-title').textContent = SECTION_META[name].title;
+  document.getElementById('section-desc').textContent  = SECTION_META[name].desc;
+
+  if (name === 'graph') initGraph();
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', e => {
+    e.preventDefault();
+    showSection(item.dataset.section);
+  });
+});
+
+// ── Risk score bar HTML ──────────────────────────────────────
+function scoreBar(score) {
+  const color = score >= 61 ? '#EF4444' : score >= 31 ? '#F59E0B' : '#22C55E';
+  return `
+    <div class="score-bar-wrap">
+      <div class="score-bar">
+        <div class="score-bar-fill" style="width:${score}%;background:${color};"></div>
+      </div>
+      <span class="score-num" style="color:${color};">${score}</span>
+    </div>`;
+}
+
+function riskBadge(level) {
+  return `<span class="badge badge-${level.toLowerCase()}">${level}</span>`;
+}
+
+// ── Conflicts table (dashboard) ──────────────────────────────
+function renderConflictsTable() {
+  const tbody = document.getElementById('conflictsBody');
+  if (!tbody) return;
+  const top5 = SOD_CONFLICTS.slice(0, 5);
+  tbody.innerHTML = top5.map(c => `
+    <tr>
+      <td><code style="font-family:var(--font-mono);font-size:12px;background:#F1F5F9;padding:2px 7px;border-radius:4px;">${c.user}</code></td>
+      <td><strong>${c.name}</strong></td>
+      <td><code style="font-size:12px;color:#3B82F6;">${c.conflict.split('∩')[0].trim()}</code></td>
+      <td><code style="font-size:12px;color:#EF4444;">${c.conflict.split('∩')[1]?.trim() || ''}</code></td>
+      <td>${scoreBar(c.score)}</td>
+      <td>${riskBadge(c.score >= 61 ? 'HIGH' : c.score >= 31 ? 'MEDIUM' : 'LOW')}</td>
+      <td><button class="btn-action" onclick="openUserModal('${c.user}')">Inspect →</button></td>
+    </tr>`).join('');
+}
+
+// ── Users table ───────────────────────────────────────────────
+function renderUsersTable(data) {
+  const tbody = document.getElementById('usersBody');
+  if (!tbody) return;
+  tbody.innerHTML = data.map(u => `
+    <tr>
+      <td><code style="font-family:var(--font-mono);font-size:12px;background:#F1F5F9;padding:2px 7px;border-radius:4px;">${u.id}</code></td>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.dept}</td>
+      <td>${u.roles.map(r => `<span class="badge badge-teal" style="margin:1px;">${r}</span>`).join('')}</td>
+      <td><span style="font-family:var(--font-mono);font-size:11px;color:#64748B;">${u.tcodes.join(' · ')}</span></td>
+      <td>${scoreBar(u.score)}</td>
+      <td>${riskBadge(u.risk)}</td>
+      <td><button class="btn-action" onclick="openUserModal('${u.id}')">Details →</button></td>
+    </tr>`).join('');
+}
+
+// ── SoD table ─────────────────────────────────────────────────
+function renderSodTable() {
+  const tbody = document.getElementById('sodBody');
+  if (!tbody) return;
+  tbody.innerHTML = SOD_CONFLICTS.map(c => `
+    <tr>
+      <td>
+        <strong>${c.name}</strong><br/>
+        <code style="font-size:11px;color:#64748B;">${c.user}</code>
+      </td>
+      <td>${c.roles.split('+').map(r => `<span class="badge badge-blue" style="margin:1px;">${r.trim()}</span>`).join(' + ')}</td>
+      <td><span style="font-family:var(--font-mono);color:#EF4444;font-weight:700;">${c.conflict}</span></td>
+      <td>${scoreBar(c.score)}</td>
+      <td><span class="badge badge-teal">${c.algo}</span></td>
+      <td><strong>${c.action}</strong></td>
+    </tr>`).join('');
+}
+
+// ── Filtering ─────────────────────────────────────────────────
+function filterUsers() {
+  const search = document.getElementById('userSearch').value.toLowerCase();
+  const risk   = document.getElementById('riskFilter').value;
+  const role   = document.getElementById('roleFilter').value;
+
+  const filtered = USERS.filter(u => {
+    const matchSearch = !search || u.id.toLowerCase().includes(search) || u.name.toLowerCase().includes(search) || u.dept.toLowerCase().includes(search);
+    const matchRisk   = !risk   || u.risk === risk;
+    const matchRole   = !role   || u.roles.includes(role);
+    return matchSearch && matchRisk && matchRole;
+  });
+  renderUsersTable(filtered);
+}
+
+// ── Global search ─────────────────────────────────────────────
+document.getElementById('globalSearch').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  if (!q) return;
+
+  const match = USERS.find(u => u.id.toLowerCase().includes(q) || u.name.toLowerCase().includes(q));
+  if (match) {
+    showSection('users');
+    document.getElementById('userSearch').value = this.value;
+    filterUsers();
+  }
+});
+
+// ── Refresh ───────────────────────────────────────────────────
+function refreshData() {
+  const btn = document.querySelector('.btn-refresh');
+  btn.textContent = '⟳ Refreshing…';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    renderConflictsTable();
+    renderUsersTable(USERS);
+    renderSodTable();
+    initCharts();
+    btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg> Refresh`;
+    btn.disabled = false;
+  }, 800);
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+function openUserModal(userId) {
+  const user = USERS.find(u => u.id === userId);
+  const sod  = SOD_CONFLICTS.find(c => c.user === userId);
+  if (!user) return;
+
+  const color = user.risk === 'HIGH' ? '#EF4444' : user.risk === 'MEDIUM' ? '#F59E0B' : '#22C55E';
+
+  document.getElementById('modalContent').innerHTML = `
+    <h2>${user.name} <span style="font-size:13px;font-weight:400;color:#64748B;">(${user.id})</span></h2>
+    <div class="detail-row"><span class="detail-label">Department</span><span>${user.dept}</span></div>
+    <div class="detail-row"><span class="detail-label">Assigned Roles</span><span>${user.roles.map(r=>`<span class="badge badge-teal">${r}</span>`).join(' ')}</span></div>
+    <div class="detail-row"><span class="detail-label">Transaction Codes</span><span style="font-family:var(--font-mono);font-size:12px;">${user.tcodes.join(', ')}</span></div>
+    <div class="detail-row"><span class="detail-label">Risk Score</span><span style="color:${color};font-weight:700;font-size:18px;">${user.score} / 100</span></div>
+    <div class="detail-row"><span class="detail-label">Risk Level</span>${riskBadge(user.risk)}</div>
+    ${sod ? `
+    <div style="margin-top:16px;padding:14px;background:#FEF2F2;border-radius:8px;border:1px solid #FECACA;">
+      <strong style="color:#B91C1C;">⚠ SoD Conflict Detected</strong><br/>
+      <span style="font-size:13px;color:#7F1D1D;">Role combo: <strong>${sod.roles}</strong></span><br/>
+      <span style="font-size:13px;color:#7F1D1D;">Conflict: <strong>${sod.conflict}</strong></span><br/>
+      <span style="font-size:13px;color:#7F1D1D;">Algorithm: <strong>${sod.algo}</strong> · Recommended: <strong>${sod.action}</strong></span>
+    </div>` : `
+    <div style="margin-top:16px;padding:14px;background:#F0FDF4;border-radius:8px;border:1px solid #BBF7D0;">
+      <strong style="color:#15803D;">✓ No SoD Conflict Detected</strong>
+    </div>`}
+    <div style="margin-top:16px;">
+      <h4 style="margin-bottom:8px;font-size:13px;color:#64748B;">SAP Path Analysis</h4>
+      <div style="font-family:var(--font-mono);font-size:11px;background:#0A1628;color:#14B8A6;padding:12px;border-radius:8px;line-height:1.8;">
+        ${user.id} → ${user.roles.join(' / ')} → AUTH_OBJ → ${user.tcodes.join(' · ')}<br/>
+        ${user.risk === 'HIGH' ? '<span style="color:#EF4444;">⚠ Critical path confirmed by BFS traversal</span>' : '<span style="color:#22C55E;">✓ No critical path found</span>'}
+      </div>
+    </div>`;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ── Charts ────────────────────────────────────────────────────
+let riskChartInstance, pieChartInstance;
+
+function initCharts() {
+  // ── Line chart: risk trend ──
+  const rctx = document.getElementById('riskChart');
+  if (rctx) {
+    if (riskChartInstance) riskChartInstance.destroy();
+    riskChartInstance = new Chart(rctx, {
+      type: 'bar',
+      data: {
+        labels: RISK_TREND.labels,
+        datasets: [
+          {
+            label: 'HIGH Risk',
+            data: RISK_TREND.high,
+            backgroundColor: '#EF444460',
+            borderColor: '#EF4444',
+            borderWidth: 2,
+            borderRadius: 4,
+          },
+          {
+            label: 'MEDIUM Risk',
+            data: RISK_TREND.medium,
+            backgroundColor: '#F59E0B50',
+            borderColor: '#F59E0B',
+            borderWidth: 2,
+            borderRadius: 4,
+          },
+          {
+            label: 'LOW Risk',
+            data: RISK_TREND.low,
+            backgroundColor: '#22C55E30',
+            borderColor: '#22C55E',
+            borderWidth: 2,
+            borderRadius: 4,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top', labels: { font: { family: 'Space Grotesk', size: 12 }, boxWidth: 12 } },
+          tooltip: { titleFont: { family: 'Space Grotesk' }, bodyFont: { family: 'Space Grotesk' } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { family: 'Space Grotesk', size: 11 } } },
+          y: { grid: { color: '#F1F5F9' }, ticks: { font: { family: 'Space Grotesk', size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // ── Doughnut chart: risk category ──
+  const pctx = document.getElementById('pieChart');
+  if (pctx) {
+    if (pieChartInstance) pieChartInstance.destroy();
+    pieChartInstance = new Chart(pctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['HIGH Risk', 'MEDIUM Risk', 'LOW Risk'],
+        datasets: [{
+          data: [STATS.high_risk, STATS.medium_risk, STATS.low_risk],
+          backgroundColor: ['#EF4444', '#F59E0B', '#22C55E'],
+          borderColor: '#fff',
+          borderWidth: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        cutout: '65%',
+        plugins: {
+          legend: { position: 'bottom', labels: { font: { family: 'Space Grotesk', size: 12 }, boxWidth: 12, padding: 12 } },
+        }
+      }
+    });
+  }
+}
+
+// ── Joule AI Copilot ──────────────────────────────────────────
+function sendJoule() {
+  const input = document.getElementById('jouleInput');
+  const chat  = document.getElementById('jouleChat');
+  const q = input.value.trim();
+  if (!q) return;
+
+  // Add user message
+  const userMsg = document.createElement('div');
+  userMsg.className = 'chat-msg user';
+  userMsg.textContent = q;
+  chat.appendChild(userMsg);
+  input.value = '';
+
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'chat-msg bot typing';
+  typing.textContent = 'Joule is thinking…';
+  chat.appendChild(typing);
+  chat.scrollTop = chat.scrollHeight;
+
+  // Generate response
+  setTimeout(() => {
+    typing.remove();
+
+    let response = '';
+    const qLow = q.toLowerCase();
+
+    if (qLow.includes('sod') || qLow.includes('segregation')) {
+      response = JOULE_RESPONSES.sod;
+    } else if (qLow.includes('risk') || qLow.includes('score')) {
+      response = JOULE_RESPONSES.risk;
+    } else if (qLow.includes('python') || qLow.includes('algorithm') || qLow.includes('graph')) {
+      response = JOULE_RESPONSES.python;
+    } else if (qLow.includes('hello') || qLow.includes('hi') || qLow.includes('help')) {
+      response = JOULE_RESPONSES.greet;
+    } else {
+      // Check if asking about a specific user
+      const userMatch = USERS.find(u =>
+        qLow.includes(u.id.toLowerCase()) ||
+        qLow.includes(u.name.toLowerCase().split(' ')[0])
+      );
+      if (userMatch) {
+        response = `Analyzing ${userMatch.id} (${userMatch.name})...\\n\\nRisk Score: ${userMatch.score}/100 (${userMatch.risk})\\nRoles: ${userMatch.roles.join(', ')}\\nT-Codes: ${userMatch.tcodes.join(', ')}\\n\\n${userMatch.risk === 'HIGH' ? '⚠ CRITICAL: This user has access to both XK01 and XK02 through their role combination — a confirmed SoD conflict creating fraudulent payment exposure. Immediate role redesign recommended.' : '✓ No critical SoD conflict detected for this user.'}`;
+      } else {
+        response = JOULE_RESPONSES.default[Math.floor(Math.random() * 3)];
+      }
+    }
+
+    const botMsg = document.createElement('div');
+    botMsg.className = 'chat-msg bot';
+    botMsg.style.whiteSpace = 'pre-wrap';
+    botMsg.textContent = response;
+    chat.appendChild(botMsg);
+    chat.scrollTop = chat.scrollHeight;
+  }, 1200);
+}
+
+// ── Python code highlight (for modal context) ─────────────────
+function pyHighlight(code) {
+  return `<pre style="font-family:var(--font-mono);font-size:12px;background:#0A1628;color:#14B8A6;padding:14px;border-radius:8px;overflow-x:auto;line-height:1.7;">${code}</pre>`;
+}
+
+// ── Init ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('totalUsers').textContent   = STATS.total_users;
+  document.getElementById('highRisk').textContent     = STATS.high_risk;
+  document.getElementById('sodConflicts').textContent = STATS.total_conflicts;
+  document.getElementById('resolved').textContent     = STATS.remediations_applied;
+  document.getElementById('sodCount').textContent     = STATS.high_risk + ' HIGH Risk';
+  renderConflictsTable();
+  renderUsersTable(USERS);
+  renderSodTable();
+  initCharts();
+});
+
+// Re-init graph on window resize
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.content-section.active');
+  if (active && active.id === 'section-graph') initGraph();
+});
+
+</script>
+</body>
+</html>
