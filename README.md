@@ -15,6 +15,24 @@ dotnet run --project NextinGrc -- --server     # dashboard at http://localhost:5
 dotnet test                                    # unit and API tests (in-memory database)
 ```
 
+## Email verification (OTP + link)
+New users get an email with a 6-digit code and a one-time link. By default the email is printed in the terminal
+(console mode). For real email set `NEXTIN_SMTP_HOST`, `NEXTIN_SMTP_PORT` (587), `NEXTIN_SMTP_USER`,
+`NEXTIN_SMTP_PASS`, `NEXTIN_SMTP_FROM` before running with `--server`.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/users` | creates the user and sends the verification email |
+| `POST /api/users/{id}/verification/send` | (re)send code and link (60 s cooldown) |
+| `POST /api/users/{id}/verification/verify` | body `{"otp":"123456"}` |
+| `GET  /verify?token=...` | the link from the email; `GET /verify` alone shows the OTP form |
+| `GET  /api/users/{id}/verification` | status (verified / pending) |
+
+Rules: code and link expire after 10 minutes, 5 wrong tries lock the code, only SHA-256 hashes are stored,
+a resend invalidates the old code. Files: `Services/VerificationService.cs`, `Services/IEmailSender.cs`,
+`Data/VerificationRepository.cs`, `Models/VerificationRecord.cs`, table `email_verifications` in `schema.sql`,
+tests in `NextinGrc.Tests/VerificationTests.cs`.
+
 ## Layout
 ```
 NextinGrc/
